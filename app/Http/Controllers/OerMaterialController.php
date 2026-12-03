@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOerMaterialRequest;
+use App\Models\Course;
 use App\Models\OerMaterial;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 class OerMaterialController extends Controller
 {
     /**
-     * Consulta o repositório público de Recursos Educacionais Abertos - OER (RF09).
+     * Consulta o acervo público de materiais abertos.
      * Utiliza Eager Loading (with) e paginação no servidor (15 por página).
      */
     public function index(Request $request): View
@@ -45,15 +46,21 @@ class OerMaterialController extends Controller
     }
 
     /**
-     * Exibe o formulário para publicação de recurso OER (RF08).
+     * Exibe o formulário para publicação de material aberto.
      */
     public function create(): View
     {
-        return view('oer.create');
+        $courses = Course::query()
+            ->orderBy('title')
+            ->get(['id', 'title']);
+
+        return view('oer.create', [
+            'courses' => $courses,
+        ]);
     }
 
     /**
-     * Persiste um novo recurso educacional aberto (RF08).
+     * Persiste um novo material aberto no acervo.
      */
     public function store(StoreOerMaterialRequest $request): RedirectResponse
     {
@@ -70,6 +77,71 @@ class OerMaterialController extends Controller
 
         return redirect()
             ->route('oer.index')
-            ->with('success', 'Recurso Educacional Aberto (OER) publicado com sucesso!');
+            ->with('success', 'Material aberto publicado com sucesso!');
+    }
+
+    /**
+     * Exibe o formulário de edição de um material aberto.
+     */
+    public function edit(Request $request, OerMaterial $oerMaterial): View
+    {
+        $user = $request->user();
+
+        if (! $user->isAdmin() && $oerMaterial->uploader_id !== $user->id) {
+            abort(403, 'Apenas o autor do material ou um administrador pode editá-lo.');
+        }
+
+        $courses = Course::query()
+            ->orderBy('title')
+            ->get(['id', 'title']);
+
+        return view('oer.edit', [
+            'material' => $oerMaterial,
+            'courses' => $courses,
+        ]);
+    }
+
+    /**
+     * Atualiza um material aberto existente.
+     */
+    public function update(StoreOerMaterialRequest $request, OerMaterial $oerMaterial): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user->isAdmin() && $oerMaterial->uploader_id !== $user->id) {
+            abort(403, 'Apenas o autor do material ou um administrador pode atualizá-lo.');
+        }
+
+        $validated = $request->validated();
+
+        $oerMaterial->update([
+            'course_id' => $validated['course_id'] ?? null,
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'file_path_or_url' => $validated['file_path_or_url'],
+            'public' => (bool) ($validated['public'] ?? true),
+        ]);
+
+        return redirect()
+            ->route('oer.index')
+            ->with('success', 'Material aberto atualizado com sucesso!');
+    }
+
+    /**
+     * Remove um material aberto do acervo.
+     */
+    public function destroy(Request $request, OerMaterial $oerMaterial): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user->isAdmin() && $oerMaterial->uploader_id !== $user->id) {
+            abort(403, 'Apenas o autor do material ou um administrador pode excluí-lo.');
+        }
+
+        $oerMaterial->delete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Material aberto excluído com sucesso.');
     }
 }

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\Evaluation;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreEvaluationRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     * RF10 - Avaliar e comentar (validação de matrícula ativa/concluída ocorre no Controller/Policy).
+     * A validação de matrícula ativa/concluída ocorre no Controller.
      */
     public function authorize(): bool
     {
@@ -27,17 +29,15 @@ class StoreEvaluationRequest extends FormRequest
         return [
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['nullable', 'string', 'max:1000'],
-            'professional_utility' => ['required', 'boolean'],
+            'professional_utility' => [
+                'required',
+                'string',
+                Rule::in([
+                    Evaluation::UTILITY_SIM,
+                    Evaluation::UTILITY_PARCIALMENTE,
+                    Evaluation::UTILITY_NAO,
+                ]),
+            ],
         ];
-    }
-
-    /**
-     * Prepare the data for validation.
-     */
-    protected function prepareForValidation(): void
-    {
-        $this->merge([
-            'professional_utility' => $this->boolean('professional_utility'),
-        ]);
     }
 }

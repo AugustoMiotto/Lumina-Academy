@@ -12,6 +12,10 @@ class Evaluation extends Model
 {
     use HasFactory;
 
+    public const UTILITY_SIM = 'sim';
+    public const UTILITY_PARCIALMENTE = 'parcialmente';
+    public const UTILITY_NAO = 'nao';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -34,7 +38,6 @@ class Evaluation extends Model
     {
         return [
             'rating' => 'integer',
-            'professional_utility' => 'boolean',
         ];
     }
 

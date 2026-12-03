@@ -25,11 +25,11 @@ class Coauthorship extends Model
     ];
 
     /**
-     * Curso/mentoria em que ocorreu a coautoria.
+     * Curso/mentoria em que ocorreu a coautoria (inclui cursos com SoftDelete).
      */
     public function course(): BelongsTo
     {
-        return $this->belongsTo(Course::class, 'course_id');
+        return $this->belongsTo(Course::class, 'course_id')->withTrashed();
     }
 
     /**

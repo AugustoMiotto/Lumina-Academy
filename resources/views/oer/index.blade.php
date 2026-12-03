@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Repositório de Recursos Educacionais Abertos (OER) — Lumina Academy')
+@section('title', 'Acervo Gratuito de Materiais Abertos — Lumina Academy')
 
 @section('content')
-    <section aria-labelledby="oer-heading">
+    <section aria-labelledby="materials-heading">
         <div class="flex-between mb-1">
-            <h1 id="oer-heading">Repositório de Recursos Educacionais Abertos (OER)</h1>
+            <h1 id="materials-heading">Acervo Gratuito de Materiais Abertos</h1>
             @auth
                 @if(auth()->user()->isMentor() || auth()->user()->isAdmin())
-                    <a href="{{ route('mentor.oer.create') }}" class="btn">+ Publicar Recurso OER</a>
+                    <a href="{{ route('mentor.oer.create') }}" class="btn">+ Publicar Material</a>
                 @endif
             @endauth
         </div>
 
-        <form action="{{ route('oer.index') }}" method="GET" class="card" aria-label="Buscar materiais OER">
+        <form action="{{ route('oer.index') }}" method="GET" class="card" aria-label="Buscar materiais abertos">
             <div class="flex-row">
                 <div class="form-group mb-0">
                     <label for="search">Buscar por título ou tema</label>
@@ -26,13 +26,13 @@
         </form>
 
         @forelse($materials as $material)
-            <article class="card" aria-labelledby="oer-title-{{ $material->id }}">
+            <article class="card" aria-labelledby="material-title-{{ $material->id }}">
                 <div class="flex-between">
-                    <h2 id="oer-title-{{ $material->id }}">{{ $material->title }}</h2>
+                    <h2 id="material-title-{{ $material->id }}">{{ $material->title }}</h2>
                     @if($material->course)
                         <span class="badge">Curso: {{ $material->course->title }}</span>
                     @else
-                        <span class="badge">Recurso Geral</span>
+                        <span class="badge">Material Geral</span>
                     @endif
                 </div>
 
@@ -42,15 +42,28 @@
                     <span>
                         <strong>Publicado por:</strong> {{ $material->uploader->name }}
                         @if($material->uploader->verified_credentials)
-                            <span class="badge">Mentor Verificado</span>
+                            <span class="badge">Mentor Verificado ✓</span>
                         @endif
                     </span>
-                    <a href="{{ $material->file_path_or_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Acessar / Baixar Material</a>
+                    <div class="flex-row">
+                        <a href="{{ $material->file_path_or_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Acessar / Baixar Material</a>
+
+                        @auth
+                            @if(auth()->id() === $material->uploader_id || auth()->user()->isAdmin())
+                                <a href="{{ route('mentor.oer.edit', $material) }}" class="btn btn-outline">Editar</a>
+                                <form action="{{ route('mentor.oer.destroy', $material) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline">Excluir</button>
+                                </form>
+                            @endif
+                        @endauth
+                    </div>
                 </div>
             </article>
         @empty
             <div class="card">
-                <p>Nenhum recurso educacional aberto encontrado.</p>
+                <p>Nenhum material aberto encontrado.</p>
             </div>
         @endforelse
 

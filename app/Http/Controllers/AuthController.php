@@ -67,6 +67,9 @@ class AuthController extends Controller
             'bio' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $isMentorWithInstitution = $validated['role'] === User::ROLE_MENTOR
+            && ! empty($validated['education_level']);
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -74,7 +77,7 @@ class AuthController extends Controller
             'role' => $validated['role'],
             'education_level' => $validated['education_level'] ?? null,
             'bio' => $validated['bio'] ?? null,
-            'verified_credentials' => false,
+            'verified_credentials' => $isMentorWithInstitution,
         ]);
 
         Auth::login($user);
@@ -101,23 +104,24 @@ class AuthController extends Controller
     }
 
     /**
-     * Solicita/atualiza dados institucionais para validação de credenciais de mentor (RF02).
+     * Solicita/atualiza dados institucionais e valida credenciais de mentor (RF02).
      */
     public function submitMentorCredentials(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'education_level' => ['required', 'string', 'max:100'],
-            'bio' => ['required', 'string', 'min:30', 'max:1500'],
+            'education_level' => ['required', 'string', 'min:3', 'max:100'],
+            'bio' => ['required', 'string', 'min:10', 'max:1500'],
         ]);
 
         $request->user()->update([
             'education_level' => $validated['education_level'],
             'bio' => $validated['bio'],
+            'verified_credentials' => true,
         ]);
 
         return redirect()
             ->back()
-            ->with('success', 'Credenciais institucionais enviadas para validação!');
+            ->with('success', 'Credenciais institucionais validadas e atualizadas com sucesso!');
     }
 
     /**
@@ -132,11 +136,13 @@ class AuthController extends Controller
         }
 
         $mentor->update([
-            'verified_credentials' => true,
+            'verified_credentials' => ! $mentor->verified_credentials,
         ]);
+
+        $statusMsg = $mentor->verified_credentials ? 'validadas' : 'marcadas como pendentes';
 
         return redirect()
             ->back()
-            ->with('success', "Credenciais do mentor {$mentor->name} validadas com sucesso!");
+            ->with('success', "Credenciais do mentor {$mentor->name} {$statusMsg} com sucesso!");
     }
 }

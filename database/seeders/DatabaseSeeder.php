@@ -66,6 +66,7 @@ class DatabaseSeeder extends Seeder
                 'workload_hours' => 40,
                 'language' => 'pt-BR',
                 'category' => 'Tecnologia',
+                'is_synchronous' => true,
                 'max_students' => 25,
                 'meeting_link' => 'https://meet.google.com/lum-ina-ods4',
                 'status' => Course::STATUS_PUBLISHED,
@@ -79,6 +80,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'status' => Enrollment::STATUS_COMPLETED,
+                'progress' => 100,
+                'completed_at' => now(),
             ]
         );
 
@@ -101,7 +104,7 @@ class DatabaseSeeder extends Seeder
             [
                 'rating' => 5,
                 'comment' => 'Mentoria transformadora! Consegui aplicar os conceitos em um projeto local da minha comunidade.',
-                'professional_utility' => true,
+                'professional_utility' => Evaluation::UTILITY_SIM,
             ]
         );
 
@@ -120,7 +123,6 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $aprendiz->id,
                 'course_id' => $course->id,
-                'type' => Certificate::TYPE_CERTIFICATE,
             ],
             [
                 'hash_code' => hash('sha256', 'lumina-mvp-cert-' . $aprendiz->id . '-' . $course->id),

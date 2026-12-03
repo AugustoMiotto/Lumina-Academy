@@ -14,7 +14,7 @@
 
             <div class="form-group">
                 <label for="title">Título da Oferta *</label>
-                <input type="text" id="title" name="title" value="{{ old('title') }}" required minlength="5" maxlength="180" placeholder="Ex: Introdução à Lógica de Programação com Python">
+                <input type="text" id="title" name="title" value="{{ old('title') }}" required minlength="3" maxlength="180" placeholder="Ex: Introdução à Lógica de Programação com Python">
             </div>
 
             <div class="flex-row">
@@ -37,16 +37,38 @@
                     <label for="workload_hours">Carga Horária (horas) *</label>
                     <input type="number" id="workload_hours" name="workload_hours" value="{{ old('workload_hours', 20) }}" required min="1" max="1000">
                 </div>
+            </div>
+
+            <div class="flex-row">
+                <div class="form-group">
+                    <label for="is_synchronous">Modalidade do Curso *</label>
+                    <select id="is_synchronous" name="is_synchronous" required>
+                        <option value="0" @selected((string) old('is_synchronous', '0') === '0')>Assíncrono (Vagas ilimitadas)</option>
+                        <option value="1" @selected((string) old('is_synchronous') === '1')>Síncrono (Vagas limitadas)</option>
+                    </select>
+                </div>
 
                 <div class="form-group">
-                    <label for="max_students">Limite de Vagas *</label>
-                    <input type="number" id="max_students" name="max_students" value="{{ old('max_students', 30) }}" required min="1" max="500">
+                    <label for="max_students">Limite de Vagas (obrigatório para cursos síncronos)</label>
+                    <input type="number" id="max_students" name="max_students" value="{{ old('max_students') }}" min="1" max="500" placeholder="Deixe vazio se for assíncrono">
+                </div>
+            </div>
+
+            <div class="flex-row">
+                <div class="form-group">
+                    <label for="starts_at">Data e Horário de Início (Opcional)</label>
+                    <input type="datetime-local" id="starts_at" name="starts_at" value="{{ old('starts_at') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="ends_at">Data e Horário de Término / Finalização Automática (Opcional)</label>
+                    <input type="datetime-local" id="ends_at" name="ends_at" value="{{ old('ends_at') }}">
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="description">Descrição Detalhada *</label>
-                <textarea id="description" name="description" rows="4" required minlength="20" placeholder="Descreva a ementa, objetivos e público-alvo...">{{ old('description') }}</textarea>
+                <label for="description">Descrição Detalhada * (mín. 10 caracteres)</label>
+                <textarea id="description" name="description" rows="4" required minlength="10" placeholder="Descreva a ementa, objetivos e público-alvo...">{{ old('description') }}</textarea>
             </div>
 
             <div class="form-group">
@@ -55,7 +77,7 @@
             </div>
 
             <div class="form-group">
-                <label for="meeting_link">Link da Sessão Virtual Síncrona — Meet/Zoom (HTTPS - RF06)</label>
+                <label for="meeting_link">Link da Sessão Virtual Síncrona — Meet/Zoom (Opcional)</label>
                 <input type="url" id="meeting_link" name="meeting_link" value="{{ old('meeting_link') }}" placeholder="https://meet.google.com/xxx-xxxx-xxx">
             </div>
 

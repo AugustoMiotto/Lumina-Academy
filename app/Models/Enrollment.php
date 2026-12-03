@@ -24,7 +24,22 @@ class Enrollment extends Model
         'user_id',
         'course_id',
         'status',
+        'progress',
+        'completed_at',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'progress' => 'integer',
+            'completed_at' => 'datetime',
+        ];
+    }
 
     /**
      * Aprendiz matriculado.
@@ -44,6 +59,6 @@ class Enrollment extends Model
 
     public function isCompleted(): bool
     {
-        return $this->status === self::STATUS_COMPLETED;
+        return $this->progress === 100 || $this->status === self::STATUS_COMPLETED;
     }
 }

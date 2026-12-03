@@ -9,6 +9,7 @@ use App\Models\Coauthorship;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class CoauthorshipController extends Controller
 {
@@ -51,5 +52,23 @@ class CoauthorshipController extends Controller
         return redirect()
             ->route('courses.show', $course)
             ->with('success', 'Coautoria de projeto registrada com sucesso!');
+    }
+
+    /**
+     * Remove um registro de coautoria.
+     */
+    public function destroy(Request $request, Coauthorship $coauthorship): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user->isAdmin() && $coauthorship->mentor_id !== $user->id && $coauthorship->coauthor_id !== $user->id) {
+            abort(403, 'Você não tem permissão para remover este registro de coautoria.');
+        }
+
+        $coauthorship->delete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Registro de coautoria removido com sucesso.');
     }
 }

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Lumina Academy — Educação Aberta (ODS 4)')</title>
-    <meta name="description" content="Plataforma de intercâmbio educacional aberta, leve e segura (ODS 4).">
+    <title>@yield('title', 'Lumina Academy — Educação Aberta')</title>
+    <meta name="description" content="Plataforma de intercâmbio educacional aberta, leve e segura.">
 
     {{-- PWA --}}
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -21,19 +21,26 @@
 
     <header role="banner">
         <div class="container header-inner">
-            <a href="{{ route('home') }}" class="brand">Lumina Academy (ODS 4)</a>
+            <a href="{{ route('home') }}" class="brand">Lumina Academy</a>
 
             <nav aria-label="Navegação Principal">
                 <ul>
-                    <li><a href="{{ route('oer.index') }}">Mural OER</a></li>
+                    <li><a href="{{ route('oer.index') }}">Materiais Abertos</a></li>
                     @auth
                         <li><a href="{{ route('courses.index') }}">Cursos &amp; Mentorias</a></li>
                         <li><a href="{{ route('certificates.index') }}">Meus Certificados</a></li>
 
                         @if(auth()->user()->isMentor() || auth()->user()->isAdmin())
                             <li><a href="{{ route('mentor.courses.create') }}">Publicar Curso</a></li>
-                            <li><a href="{{ route('mentor.oer.create') }}">Publicar OER</a></li>
+                            <li><a href="{{ route('mentor.oer.create') }}">Publicar Material</a></li>
                         @endif
+
+                        <li>
+                            <a href="{{ route('profile.show') }}">
+                                Meu Perfil
+                                <span class="badge">{{ ucfirst(auth()->user()->role) }}</span>
+                            </a>
+                        </li>
 
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
@@ -79,8 +86,8 @@
 
     <footer role="contentinfo">
         <div class="container flex-between">
-            <p>&copy; {{ date('Y') }} Lumina Academy — Plataforma Educacional Aberta (ODS 4).</p>
-            <p>Interface otimizada para conexões de baixa largura de banda (Zero JS Bloqueante).</p>
+            <p>&copy; {{ date('Y') }} Lumina Academy — Plataforma Educacional Aberta.</p>
+            <p>Interface leve e acessível, otimizada para conexões de baixa velocidade.</p>
         </div>
     </footer>
 </body>

@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Course extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
     public const STATUS_PUBLISHED = 'published';
@@ -31,8 +32,12 @@ class Course extends Model
         'workload_hours',
         'language',
         'category',
+        'is_synchronous',
         'max_students',
         'meeting_link',
+        'starts_at',
+        'ends_at',
+        'finished_at',
         'status',
     ];
 
@@ -45,8 +50,71 @@ class Course extends Model
     {
         return [
             'workload_hours' => 'integer',
+            'is_synchronous' => 'boolean',
             'max_students' => 'integer',
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'finished_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Indica se o curso possui limite de vagas (apenas cursos síncronos com vagas definidas).
+     */
+    public function hasLimitedVacancies(): bool
+    {
+        return $this->is_synchronous && $this->max_students !== null;
+    }
+
+    /**
+     * Verifica se o curso já atingiu a data/horário de término programado.
+     */
+    public function hasEndedBySchedule(): bool
+    {
+        return $this->ends_at !== null && $this->ends_at->isPast();
+    }
+
+    /**
+     * Verifica se o curso está finalizado (manualmente ou por horário/data programada).
+     */
+    public function isFinished(): bool
+    {
+        return $this->status === self::STATUS_CLOSED
+            || $this->finished_at !== null
+            || $this->hasEndedBySchedule();
+    }
+
+    /**
+     * Sincroniza automaticamente a finalização do curso e das matrículas caso o horário de término tenha passado.
+     */
+    public function syncCompletionStatus(): bool
+    {
+        if (! $this->isFinished()) {
+            return false;
+        }
+
+        $updated = false;
+
+        if ($this->status !== self::STATUS_CLOSED || $this->finished_at === null) {
+            $this->update([
+                'status' => self::STATUS_CLOSED,
+                'finished_at' => $this->finished_at ?? ($this->ends_at ?? now()),
+            ]);
+            $updated = true;
+        }
+
+        $completedCount = $this->enrollments()
+            ->where(function ($query): void {
+                $query->where('status', Enrollment::STATUS_ENROLLED)
+                    ->orWhere('progress', '<', 100);
+            })
+            ->update([
+                'status' => Enrollment::STATUS_COMPLETED,
+                'progress' => 100,
+                'completed_at' => now(),
+            ]);
+
+        return $updated || $completedCount > 0;
     }
 
     /**
@@ -58,7 +126,7 @@ class Course extends Model
     }
 
     /**
-     * Inscrições vinculadas ao curso (RF05).
+     * Inscrições vinculadas ao curso.
      */
     public function enrollments(): HasMany
     {
@@ -71,12 +139,12 @@ class Course extends Model
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'enrollments', 'course_id', 'user_id')
-            ->withPivot('status')
+            ->withPivot(['status', 'progress', 'completed_at'])
             ->withTimestamps();
     }
 
     /**
-     * Recursos Educacionais Abertos (OER) associados ao curso (RF08/RF09).
+     * Materiais abertos associados ao curso.
      */
     public function oerMaterials(): HasMany
     {
@@ -84,7 +152,7 @@ class Course extends Model
     }
 
     /**
-     * Avaliações e comentários recebidos pelo curso (RF10).
+     * Avaliações e comentários recebidos pelo curso.
      */
     public function evaluations(): HasMany
     {
@@ -92,7 +160,7 @@ class Course extends Model
     }
 
     /**
-     * Certificados e badges emitidos neste curso (RF11).
+     * Certificados emitidos neste curso.
      */
     public function certificates(): HasMany
     {
@@ -100,7 +168,7 @@ class Course extends Model
     }
 
     /**
-     * Registros de coautoria vinculados ao curso (RF13).
+     * Registros de coautoria vinculados ao curso.
      */
     public function coauthorships(): HasMany
     {

@@ -12,9 +12,6 @@ class Certificate extends Model
 {
     use HasFactory;
 
-    public const TYPE_BADGE = 'badge';
-    public const TYPE_CERTIFICATE = 'certificate';
-
     /**
      * The attributes that are mass assignable.
      *
@@ -24,11 +21,10 @@ class Certificate extends Model
         'user_id',
         'course_id',
         'hash_code',
-        'type',
     ];
 
     /**
-     * Aprendiz titular do certificado/badge.
+     * Aprendiz titular do certificado.
      */
     public function user(): BelongsTo
     {
@@ -36,10 +32,11 @@ class Certificate extends Model
     }
 
     /**
-     * Curso referente ao certificado/badge.
+     * Curso referente ao certificado (inclui cursos removidos via SoftDelete
+     * para preservar a visualização e validação histórica do certificado).
      */
     public function course(): BelongsTo
     {
-        return $this->belongsTo(Course::class, 'course_id');
+        return $this->belongsTo(Course::class, 'course_id')->withTrashed();
     }
 }

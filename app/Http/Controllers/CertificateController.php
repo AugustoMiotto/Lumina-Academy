@@ -7,14 +7,17 @@ namespace App\Http\Controllers;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\Response;
 
 class CertificateController extends Controller
 {
     /**
-     * Lista os certificados e badges do aprendiz autenticado (RF11) com paginação e Eager Loading.
+     * Lista os certificados do aprendiz autenticado com paginação e Eager Loading.
      */
     public function index(Request $request): View
     {
@@ -30,46 +33,73 @@ class CertificateController extends Controller
     }
 
     /**
-     * Emite certificado e badge para um aluno com matrícula concluída (RF11).
+     * Emite e exibe o certificado para o aluno com 100% de progresso no curso.
      */
     public function store(Request $request, Course $course): RedirectResponse
     {
         $user = $request->user();
 
-        $completedEnrollment = Enrollment::query()
-            ->where('course_id', $course->id)
-            ->where('user_id', $user->id)
-            ->where('status', Enrollment::STATUS_COMPLETED)
-            ->exists();
+        $course->syncCompletionStatus();
 
-        if (! $completedEnrollment) {
-            return redirect()
-                ->back()
-                ->with('error', 'O certificado só pode ser emitido após a conclusão do curso.');
-        }
-
-        $type = $request->input('type') === Certificate::TYPE_BADGE
-            ? Certificate::TYPE_BADGE
-            : Certificate::TYPE_CERTIFICATE;
+        Gate::authorize('download', [Certificate::class, $course]);
 
         $certificate = Certificate::firstOrCreate(
             [
                 'user_id' => $user->id,
                 'course_id' => $course->id,
-                'type' => $type,
             ],
             [
-                'hash_code' => hash('sha256', sprintf('%d-%d-%s-%s', $user->id, $course->id, $type, bin2hex(random_bytes(16)))),
+                'hash_code' => hash('sha256', sprintf('%d-%d-%s', $user->id, $course->id, bin2hex(random_bytes(16)))),
             ]
         );
 
         return redirect()
             ->route('certificates.show', $certificate->hash_code)
-            ->with('success', 'Certificado emitido com sucesso!');
+            ->with('success', 'Certificado de Conclusão emitido com sucesso!');
     }
 
     /**
-     * Exibe e valida publicamente um certificado/badge pelo hash único (RF11).
+     * Gera e realiza o download do Certificado de Conclusão em PDF (somente com progresso === 100%).
+     */
+    public function downloadPdf(Request $request, Course $course): Response
+    {
+        $user = $request->user();
+
+        $course->syncCompletionStatus();
+
+        Gate::authorize('download', [Certificate::class, $course]);
+
+        $enrollment = Enrollment::query()
+            ->where('course_id', $course->id)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
+
+        $certificate = Certificate::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'course_id' => $course->id,
+            ],
+            [
+                'hash_code' => hash('sha256', sprintf('%d-%d-%s', $user->id, $course->id, bin2hex(random_bytes(16)))),
+            ]
+        );
+
+        $certificate->load([
+            'user:id,name,education_level',
+            'course',
+            'course.mentor:id,name,education_level',
+        ]);
+
+        return Pdf::loadView('certificates.pdf', [
+            'certificate' => $certificate,
+            'enrollment' => $enrollment,
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download("certificado-lumina-{$course->id}-{$user->id}.pdf");
+    }
+
+    /**
+     * Exibe e valida publicamente um certificado pelo hash único.
      */
     public function show(string $hashCode): View
     {

@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Publicar Recurso OER — Lumina Academy')
+@section('title', 'Publicar Material Aberto — Lumina Academy')
 
 @section('content')
-    <section aria-labelledby="create-oer-heading">
+    <section aria-labelledby="create-material-heading">
         <div class="flex-between mb-1">
-            <h1 id="create-oer-heading">Publicar Recurso Educacional Aberto (OER)</h1>
-            <a href="{{ route('oer.index') }}" class="btn btn-outline">Voltar ao Mural OER</a>
+            <h1 id="create-material-heading">Publicar Material Aberto</h1>
+            <a href="{{ route('oer.index') }}" class="btn btn-outline">Voltar ao Acervo</a>
         </div>
 
         <form action="{{ route('mentor.oer.store') }}" method="POST" class="card">
@@ -28,11 +28,18 @@
             </div>
 
             <div class="form-group">
-                <label for="course_id">ID do Curso Associado (Opcional)</label>
-                <input type="number" id="course_id" name="course_id" value="{{ old('course_id') }}" min="1">
+                <label for="course_id">Curso Associado (Opcional)</label>
+                <select id="course_id" name="course_id">
+                    <option value="">Nenhum (Material Geral no Acervo Gratuito)</option>
+                    @foreach($courses ?? [] as $courseOption)
+                        <option value="{{ $courseOption->id }}" @selected((int) old('course_id', request('course_id')) === $courseOption->id)>
+                            {{ $courseOption->title }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
-            <button type="submit" class="btn">Publicar OER</button>
+            <button type="submit" class="btn">Publicar Material</button>
         </form>
     </section>
 @endsection
