@@ -6,18 +6,18 @@
 
 /* ---------- 1. Tokens (cores, espaçamentos, raios) ---------- */
 :root {
-    --bg-page: #f7f8fb;
+    --bg-page: #e8f0ff;         /* fundo azul claro */
     --bg-surface: #ffffff;
-    --bg-muted: #eef1f6;
+    --bg-muted: #edf2fc;
     --text-primary: #0f172a;
     --text-secondary: #3b4659;
-    --border-color: #cbd3df;
+    --border-color: #c3d2ee;
     --border-strong: #1e293b;
 
-    --accent-primary: #12317a;   /* azul-marinho: contraste 11:1 sobre branco */
-    --accent-hover: #0b2257;
-    --accent-light: #e3e9f8;
-    --highlight: #f5b301;        /* âmbar "luz" — só decorativo, nunca em texto */
+    --accent-primary: #1e4fc2;   /* azul do livro da logo (escurecido p/ contraste 6.9:1) */
+    --accent-hover: #163a91;
+    --accent-light: #e6eeff;
+    --highlight: #fcd34d;        /* amarelo da lâmpada da logo — só decorativo, nunca em texto */
 
     --success-bg: #e6f4ea;
     --success-border: #137333;
@@ -27,31 +27,9 @@
     --error-text: #8c1513;
 
     --radius: 8px;
-    --shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    --focus: 3px solid #f5b301;
-}
-
-/* Modo escuro automático (segue o sistema; custo zero) */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-page: #0b1120;
-        --bg-surface: #131c2e;
-        --bg-muted: #1b2740;
-        --text-primary: #f1f5f9;
-        --text-secondary: #c3ccd9;
-        --border-color: #33415a;
-        --border-strong: #94a3b8;
-        --accent-primary: #9db8ff;
-        --accent-hover: #c3d4ff;
-        --accent-light: #1c2a4a;
-        --success-bg: #0f2e1a;
-        --success-border: #4cc27a;
-        --success-text: #b6f0c9;
-        --error-bg: #3a1312;
-        --error-border: #ff7b72;
-        --error-text: #ffd1cd;
-        --shadow: none;
-    }
+    --shadow: 0 2px 6px rgba(30, 79, 194, 0.10);
+    --navy: #0f2a6b;
+    --focus: 3px solid #f59e0b;
 }
 
 /* ---------- 2. Base ---------- */
@@ -80,7 +58,7 @@ h1, h2, h3 {
     line-height: 1.25;
     color: var(--text-primary);
 }
-h1 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; }
+h1 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; color: var(--navy); }
 h2 { font-size: 1.25rem; font-weight: 700; }
 h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
 
@@ -132,10 +110,10 @@ img { max-width: 100%; height: auto; }
 
 /* ---------- 3. Cabeçalho e navegação ---------- */
 header {
-    background-color: var(--bg-surface);
-    border-bottom: 1px solid var(--border-color);
-    border-top: 4px solid var(--highlight);
+    background: linear-gradient(135deg, #1e4fc2 0%, #163a91 100%);
+    border-bottom: 4px solid var(--highlight);
     padding: 0.75rem 0;
+    color: #ffffff;
 }
 
 .header-inner {
@@ -147,14 +125,30 @@ header {
 }
 
 .brand {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #ffffff;
     text-decoration: none;
+}
+.brand:hover { color: #ffffff; }
+.brand img {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-radius: 50%;
+    padding: 4px;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name {
+    font-size: 1.3rem;
+    font-weight: 800;
     letter-spacing: -0.01em;
 }
-.brand::before {
-    content: "✦ ";
+.brand-slogan {
+    font-size: 0.85rem;
+    font-weight: 500;
     color: var(--highlight);
 }
 
@@ -167,19 +161,41 @@ nav ul {
 }
 nav a:not(.btn) {
     text-decoration: none;
-    color: var(--text-secondary);
+    color: #e6eeff;
     padding: 0.35rem 0;
     border-bottom: 2px solid transparent;
 }
 nav a:not(.btn):hover {
-    color: var(--accent-primary);
+    color: #ffffff;
     border-bottom-color: var(--highlight);
 }
+/* Botões dentro do cabeçalho azul */
+header .btn {
+    background-color: var(--highlight);
+    border-color: var(--highlight);
+    color: var(--navy);
+}
+header .btn:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--navy);
+}
+header .btn-outline {
+    background-color: transparent;
+    border-color: #ffffff;
+    color: #ffffff;
+}
+header .btn-outline:hover {
+    background-color: #ffffff;
+    color: var(--navy);
+}
+:focus-visible { outline-color: var(--highlight); }
 
 /* ---------- 4. Conteúdo principal ---------- */
-main {
+main, main.container {
     flex: 1;
-    padding: 2rem 1rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
 }
 
 .card {
@@ -330,11 +346,6 @@ input:focus, select:focus, textarea:focus {
     background-color: var(--accent-light);
     color: var(--accent-hover);
 }
-@media (prefers-color-scheme: dark) {
-    .btn { color: #0b1120; }
-    .btn:hover { color: #0b1120; }
-    .btn-outline, .btn-outline:hover { color: var(--accent-primary); }
-}
 
 /* ---------- 8. Badges e alertas ---------- */
 .badge {
@@ -382,17 +393,18 @@ nav[role="navigation"] .hidden { display: none; }
 
 /* ---------- 11. Rodapé ---------- */
 footer {
-    background-color: var(--bg-surface);
-    border-top: 1px solid var(--border-color);
+    background-color: var(--navy);
+    border-top: 4px solid var(--highlight);
     padding: 1.25rem 0;
     margin-top: 2rem;
     font-size: 0.85rem;
-    color: var(--text-secondary);
+    color: #d6e2ff;
 }
+footer a { color: #ffffff; }
 
 /* ---------- 12. Celular ---------- */
 @media (max-width: 600px) {
-    main { padding: 1.25rem 0.75rem; }
+    main, main.container { padding-top: 1.25rem; padding-bottom: 1.25rem; }
     .card { padding: 1rem; }
     .header-inner { flex-direction: column; align-items: flex-start; }
     .flex-between > form, .flex-between > .btn { width: 100%; }

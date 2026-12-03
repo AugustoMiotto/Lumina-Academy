@@ -9,7 +9,7 @@
 
     {{-- PWA --}}
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <meta name="theme-color" content="#0f3d91">
+    <meta name="theme-color" content="#1e4fc2">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
 
@@ -21,7 +21,13 @@
 
     <header role="banner">
         <div class="container header-inner">
-            <a href="{{ route('home') }}" class="brand">Lumina Academy</a>
+            <a href="{{ route('home') }}" class="brand">
+                <img src="{{ asset('images/logo.png') }}" alt="" width="40" height="40">
+                <span class="brand-text">
+                    <span class="brand-name">Lumina Academy</span>
+                    <span class="brand-slogan">Acenda o conhecimento.</span>
+                </span>
+            </a>
 
             <nav aria-label="Navegação Principal">
                 <ul>

@@ -10,7 +10,7 @@
  *
  * Ao mudar qualquer arquivo da lista PRECACHE, aumente CACHE_VERSION.
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = 'lumina-static-' + CACHE_VERSION;
 
 const PRECACHE = [
@@ -18,6 +18,7 @@ const PRECACHE = [
     '/css/app.css',
     '/js/pwa-register.js',
     '/manifest.json',
+    '/images/logo.png',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
     '/icons/apple-touch-icon.png',
